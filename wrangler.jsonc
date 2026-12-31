@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rahul-negi-photography",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  // No ids here on purpose: `wrangler deploy` creates the database and the
+  // photo store in the Cloudflare account the first time it runs.
+  "d1_databases": [{ "binding": "DB", "database_name": "rahul-negi-photography" }],
+  "kv_namespaces": [{ "binding": "MEDIA" }],
+  "observability": { "enabled": true }
+}

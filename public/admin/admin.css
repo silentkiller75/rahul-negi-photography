@@ -1,0 +1,43 @@
+@import url(/fonts.css);
+:root { color-scheme: light; --geru: #8c2416; --ink: #2b0d09; --line: #d9c3bb; --haldi: #f7b21b }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.5 Mukta, system-ui, sans-serif }
+h1, h2, h3 { font-family: Yatra, Georgia, serif; font-weight: 400; line-height: 1.2; margin: 0 }
+h2 { font-size: 34px } h3 { font-size: 22px }
+a { color: var(--geru) }
+:focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px }
+.wait { padding: 40px }
+.bar { background: var(--geru); color: #fff; padding: 10px max(4vw, 16px) 0 }
+.bar > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px }
+.bar h1 { font-size: 24px; margin-right: auto }
+.bar a, .bar .plain { color: #fff; background: none; border: 0; padding: 10px 0; text-decoration: underline; min-height: 44px }
+.tabs { display: flex; overflow-x: auto; gap: 4px; margin-top: 6px }
+.tabs button { flex: none; background: none; color: #fff; border: 0; padding: 10px 16px; border-radius: 4px 4px 0 0; min-height: 46px }
+.tabs button[aria-selected=true] { background: #fff; color: var(--ink) }
+main { padding: 28px max(4vw, 16px) 90px; max-width: 1240px }
+button, .file { font: 600 16px/1.2 Mukta, sans-serif; cursor: pointer; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--geru); background: #fff; color: var(--geru); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center }
+button:hover, .file:hover { background: #fbeee9 } .bar button:hover { background: #ffffff22 } .tabs button[aria-selected=true]:hover { background: #fff }
+button:disabled { opacity: .45; cursor: default }
+.go { background: var(--geru); color: #fff } .go:hover { background: #6e1a0f }
+.file input { position: absolute; opacity: 0; width: 1px; height: 1px } .file:focus-within { outline: 3px solid var(--haldi) }
+label { display: grid; gap: 4px; font-weight: 600 }
+input, textarea, select { width: 100%; font: 400 16px/1.4 Mukta, sans-serif; padding: 9px 11px; min-height: 44px; border: 1.5px solid #a98a80; border-radius: 4px; background: #fff; color: var(--ink) }
+.hint { color: #6b4a42; font-weight: 400; margin: 4px 0 0; max-width: 65ch }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px }
+.stack { display: grid; gap: 16px } .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.todo { background: #fff3d2; padding: 14px 18px; margin: 0 0 28px; border-radius: 4px } .todo ul { margin: 6px 0 0; padding-left: 20px }
+.cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 }
+.cats button[aria-pressed=true] { background: var(--geru); color: #fff }
+.drop { border: 2px dashed #a98a80; border-radius: 6px; padding: 24px; text-align: center; margin: 18px 0 26px } .drop.over { background: #fff3d2 }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 26px 20px }
+.ph { display: grid; gap: 8px; align-content: start; position: relative } .ph > img { width: 100%; height: 200px; object-fit: cover; background: #ead2c8; border-radius: 4px }
+.tag { position: absolute; left: 8px; top: 8px; background: var(--ink); color: #fff; font-size: 13px; padding: 2px 8px; border-radius: 3px } .tag.home { left: auto; right: 8px; background: var(--haldi); color: var(--ink) }
+.ph button, .ph .file { padding: 6px 10px; font-size: 15px }
+.item { border-top: 1.5px solid var(--line); padding: 22px 0 } .item:last-child { border-bottom: 1.5px solid var(--line) }
+.new { background: #fdf6f3; padding: 20px; margin: 20px 0; border-radius: 6px }
+.enq { display: grid; gap: 4px } .enq.fresh h3::after { content: 'New'; font: 600 13px Mukta; background: var(--haldi); padding: 3px 8px; border-radius: 3px; margin-left: 10px; vertical-align: middle } .enq p { margin: 0; overflow-wrap: anywhere; white-space: pre-line }
+.logo { background: var(--geru); padding: 16px 22px; display: inline-block; border-radius: 4px } .logo img { max-height: 60px; max-width: 220px; display: block }
+.login { min-height: 100vh; background: var(--geru); display: grid; place-items: center; padding: 20px } .login form { background: #fff; padding: 32px; border-radius: 6px; width: min(100%, 400px); display: grid; gap: 16px } .login h1 { font-size: 30px }
+.bad { color: #a30f0a; font-weight: 600; margin: 0 }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 4px; max-width: 90vw; z-index: 9 } #toast:empty { display: none } #toast.bad { background: #a30f0a }
+dialog { border: 0; border-radius: 6px; padding: 26px; max-width: 420px; color: var(--ink) } dialog::backdrop { background: #2b0d0999 }
