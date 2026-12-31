@@ -12,10 +12,10 @@
     gsap.registerPlugin(ScrollTrigger)
     opening()
     scrolling()
-    depth()
     if (matchMedia('(hover: hover)').matches) hovering()
     else inView()
   } else root.classList.remove('intro')
+  depth()
 
   /** The cloth lifts once the lotus is drawn and the main photo is in, or after 2.6s at most. */
   function opening() {
@@ -32,11 +32,26 @@
 
   /** Loads the 3D scenes last, and not at all where they would cost too much. */
   function depth() {
-    if (navigator.connection?.saveData || (navigator.deviceMemory ?? 8) < 3) return
-    if (!document.createElement('canvas').getContext('webgl2')) return
-    const go = () => (window.requestIdleCallback ?? setTimeout)(() => import('/scene.js').catch(() => {}))
+    const report = checker()
+    if (navigator.connection?.saveData) return report('3D is off: data saver is on in this browser or phone.')
+    if (navigator.deviceMemory < 1.5) return report('3D is off: this device has very little memory.')
+    if (!document.createElement('canvas').getContext('webgl2')) return report('3D is off: this browser cannot use the graphics chip. Turn on hardware acceleration in the browser settings, or try Chrome.')
+    const go = () => (window.requestIdleCallback ?? setTimeout)(() => import('/scene.js').then(
+      () => report(calm ? '3D is on as a still picture: this device has animations turned off in its settings.' : '3D is on and moving.'),
+      (e) => report('3D could not load: ' + e.message)))
     if (document.readyState === 'complete') go()
     else addEventListener('load', go, { once: true })
+  }
+
+  /** Opening the site with ?check at the end of the address says what 3D is doing on this device. */
+  function checker() {
+    if (!new URLSearchParams(location.search).has('check')) return () => {}
+    return (text) => {
+      const p = document.createElement('p')
+      p.className = 'check'
+      p.textContent = text
+      document.body.append(p)
+    }
   }
 
   function scrolling() {

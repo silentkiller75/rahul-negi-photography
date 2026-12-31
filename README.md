@@ -23,6 +23,8 @@ npm run dev
 
 `npm test` runs the unit tests and `npm run check` checks types.
 
+Add `?check` to the home page address to see why 3D is on or off on a device.
+
 ## Where things are
 
 | Path | What |

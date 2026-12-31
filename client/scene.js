@@ -1,5 +1,5 @@
 // The 3D scenes, built with three.js into public/scene.js by `npm run vendor`.
-// motion.js loads that file only after the page is ready, and only for visitors who want motion.
+// motion.js loads that file only after the page is ready, and people who ask for less motion get a still picture of each scene.
 import {
   AmbientLight, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Fog, Group, InstancedMesh, Mesh,
   MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Scene, Vector3, WebGLRenderer,
@@ -7,6 +7,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const rand = (a, b) => a + Math.random() * (b - a)
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const ease = (t) => 1 - (1 - t) ** 3
 
 /** A canvas behind `host` that draws only while it is on screen. */
@@ -30,7 +31,7 @@ function stage(host, fov) {
   }
   const run = () => {
     cancelAnimationFrame(raf)
-    if (seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop) }
+    if (seen && !document.hidden && !calm) { last = performance.now(); raf = requestAnimationFrame(loop) }
   }
   s.start = () => {
     new ResizeObserver(() => {
@@ -38,8 +39,8 @@ function stage(host, fov) {
       if (!w || !h) return
       renderer.setSize(w, h, false)
       camera.aspect = w / h
+      camera.updateProjectionMatrix() // first: the peak names are placed with it
       s.resize(w, h)
-      camera.updateProjectionMatrix()
       renderer.render(scene, camera)
     }).observe(host)
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; run() }).observe(host)
@@ -94,21 +95,25 @@ function petals(host, { side }) {
     { n: phone ? 40 : 110, geo: petal, size: [0.2, 0.36], fall: [0.5, 1.1] },
     { n: phone ? 5 : 13, geo: marigoldGeometry(petal), size: [0.42, 0.72], fall: [0.7, 1.2] },
   ]
-  let half = [8, 5]
+  let half = [8, 5], edge = 0
   const place = (b, first) => {
-    b.z = side && phone ? rand(-11, -6.5) : rand(-10, 1.5) // words fill a phone screen, so stay far and faint there
+    b.z = side && phone && !b.near ? rand(-11, -6.5) : rand(-10, 1.5)
+    if (b.near) b.z = rand(-3, 1)
     const reach = (14 - b.z) / 14, w = half[0] * reach + 1
     // Behind the words, only the far and faint ones fall.
     b.x = side && !phone && b.z > -7 ? rand(w * 0.08, w) : rand(-w, w)
     b.top = half[1] * reach + 1.2
-    b.y = first ? rand(-b.top, b.top) : b.top
+    // On a phone the words sit above the photo, so bright flowers appear only from the photo down.
+    if (b.near) b.top = edge * reach
+    b.y = first ? rand(-half[1] * reach, b.top) : b.top
+    b.end = -half[1] * reach - 1.2
   }
   const groups = kinds.map((k) => {
     const mesh = new InstancedMesh(k.geo, skin(), k.n)
     mesh.frustumCulled = false
     const bits = Array.from({ length: k.n }, (_, i) => {
       mesh.setColorAt(i, colours[(Math.random() * colours.length) | 0])
-      return { s: rand(...k.size), v: rand(...k.fall), a: rand(0, 6.3), sway: rand(0.3, 0.9), r: [rand(0, 6.3), rand(0, 6.3), rand(0, 6.3)], spin: [rand(-1.1, 1.1), rand(-0.8, 0.8), rand(-1, 1)], push: 0 }
+      return { s: rand(...k.size), v: rand(...k.fall), a: rand(0, 6.3), sway: rand(0.3, 0.9), r: [rand(0, 6.3), rand(0, 6.3), rand(0, 6.3)], near: side && phone && i % 2 === 0, spin: [rand(-1.1, 1.1), rand(-0.8, 0.8), rand(-1, 1)], push: 0 }
     })
     scene.add(mesh)
     return { mesh, bits }
@@ -124,6 +129,8 @@ function petals(host, { side }) {
   s.resize = () => {
     const h = Math.tan((camera.fov * Math.PI) / 360) * 14
     half = [h * camera.aspect, h]
+    const frame = host.querySelector('.frame')
+    if (frame) edge = h * (1 - (2 * frame.offsetTop) / host.clientHeight)
     if (!placed) { groups.forEach((g) => g.bits.forEach((b) => place(b, true))); placed = true; s.frame(0, 0) }
   }
   const o = new Object3D()
@@ -136,12 +143,12 @@ function petals(host, { side }) {
         b.x += (Math.sin(t * 0.9 + b.a) * b.sway + wind * (0.6 + 0.3 / b.s)) * dt * 0.7
         for (let k = 0; k < 3; k++) b.r[k] += b.spin[k] * dt * (1 + Math.abs(wind) * 0.5)
         const w = half[0] * ((14 - b.z) / 14) + 1.6
-        if (b.y < -b.top) place(b)
+        if (b.y < b.end) place(b)
         if (b.x > w) b.x = -w
         else if (b.x < -w) b.x = w
         o.position.set(b.x, b.y, b.z)
         o.rotation.set(...b.r)
-        o.scale.setScalar(b.s)
+        o.scale.setScalar(b.near ? b.s * Math.max(0.001, Math.min(1, (b.top - b.y) / 0.8)) : b.s)
         o.updateMatrix()
         mesh.setMatrixAt(i, o.matrix)
       })
@@ -224,7 +231,7 @@ function mountains(footer) {
     return { el, at: new Vector3(PEAKS[i].x + dx, top, RIDGE_Z) }
   })
 
-  let size = [1, 1], far = 40, up = 0, mx = 0, cx = 0, dolly = 0
+  let size = [1, 1], far = 40, up = calm ? 1 : 0, mx = 0, cx = 0, dolly = calm ? 0.8 : 0
   footer.addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5 }, { passive: true })
   s.resize = (w, h) => {
     size = [w, h]
