@@ -56,6 +56,16 @@ section { padding: clamp(56px, 8vw, 120px) var(--gutter); position: relative }
 .dots i.on { background: var(--haldi); transform: scale(1.35) }
 .rim { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none }
 
+/* Flowers fade out before they reach the menu */
+.hero .scene { -webkit-mask-image: linear-gradient(transparent 64px, #000 130px); mask-image: linear-gradient(transparent 64px, #000 130px) }
+
+/* 3D scenes (client/scene.js) sit behind the words */
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; pointer-events: none }
+.scene.on { opacity: 1 }
+.hero > :not(.scene), .joy > :not(.scene) { position: relative; z-index: 1 }
+.range { position: relative; height: clamp(190px, 40vw, 600px); overflow: hidden }
+.range span { position: absolute; left: 0; top: 0; font-size: clamp(14px, 1.4vw, 20px); white-space: nowrap }
+
 /* First visit: a lotus is drawn, then the red cloth lifts */
 .intro-cloth { display: none }
 .intro .intro-cloth { display: grid; place-content: center; justify-items: center; gap: 22px; position: fixed; z-index: 20; inset: 0; background: var(--geru-deep); color: var(--biswar) }

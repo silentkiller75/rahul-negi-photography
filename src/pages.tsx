@@ -243,7 +243,7 @@ function Enquire({ ctx, bundles, h1, state = {} }: { ctx: Ctx; bundles: Bundle[]
   const direct = s.whatsapp || s.phone || s.email || s.instagram
   if (state.sent) {
     const wa = waLink(s.whatsapp ?? '', t.waSent(v.name ?? '', v.date ?? '', v.venue ?? ''))
-    return <section class="enquire geru sent"><div>{raw(lotusMark())}<h1>{t.sentH}</h1><p class="lead">{t.sentP}</p>{wa && <a class="btn" href={wa} target="_blank" rel="noopener">{t.sentWa}</a>}</div></section>
+    return <section class="enquire geru sent joy"><div>{raw(lotusMark())}<h1>{t.sentH}</h1><p class="lead">{t.sentP}</p>{wa && <a class="btn" href={wa} target="_blank" rel="noopener">{t.sentWa}</a>}</div></section>
   }
   return (
     <section class="enquire geru">

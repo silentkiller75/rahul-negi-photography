@@ -12,6 +12,7 @@
     gsap.registerPlugin(ScrollTrigger)
     opening()
     scrolling()
+    depth()
     if (matchMedia('(hover: hover)').matches) hovering()
     else inView()
   } else root.classList.remove('intro')
@@ -27,6 +28,15 @@
       gsap.to(cloth, { yPercent: -100, y: -120, duration: 0.9, ease: 'power3.inOut', onComplete: () => root.classList.remove('intro') })
     }
     Promise.all([wait(1300), Promise.race([loaded, wait(2600)])]).then(lift)
+  }
+
+  /** Loads the 3D scenes last, and not at all where they would cost too much. */
+  function depth() {
+    if (navigator.connection?.saveData || (navigator.deviceMemory ?? 8) < 3) return
+    if (!document.createElement('canvas').getContext('webgl2')) return
+    const go = () => (window.requestIdleCallback ?? setTimeout)(() => import('/scene.js').catch(() => {}))
+    if (document.readyState === 'complete') go()
+    else addEventListener('load', go, { once: true })
   }
 
   function scrolling() {
