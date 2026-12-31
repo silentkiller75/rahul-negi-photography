@@ -8,6 +8,8 @@
   document.querySelector('form')?.addEventListener('submit', (e) => e.target.querySelector('.btn')?.classList.add('busy'))
   addEventListener('pageshow', () => all('.busy').forEach((b) => b.classList.remove('busy')))
 
+  header()
+
   if (window.gsap && !calm) {
     gsap.registerPlugin(ScrollTrigger)
     opening()
@@ -16,6 +18,36 @@
     else inView()
   } else root.classList.remove('intro')
   depth()
+
+  /** The header leaves on the way down and returns on the way up; a yellow highlight glides between its links. */
+  function header() {
+    const top = document.querySelector('.top'), nav = top.querySelector('nav')
+    let last = scrollY
+    addEventListener('scroll', () => {
+      if (Math.abs(scrollY - last) < 8) return
+      top.classList.toggle('away', scrollY > last && scrollY > 200)
+      last = scrollY
+    }, { passive: true })
+    if (!matchMedia('(hover: hover)').matches) return
+    const glow = document.createElement('i')
+    glow.className = 'glow'
+    nav.append(glow)
+    const to = (a) => {
+      if (glow.style.opacity !== '1') glow.style.transition = 'opacity .2s' // appear in place, then glide
+      glow.style.width = a.offsetWidth + 'px'
+      glow.style.transform = `translateX(${a.offsetLeft}px)`
+      glow.offsetWidth
+      glow.style.transition = ''
+      glow.style.opacity = '1'
+    }
+    const off = () => { glow.style.opacity = '0' }
+    all('a', nav).forEach((a) => {
+      a.addEventListener('pointerenter', () => to(a))
+      a.addEventListener('focus', () => a.matches(':focus-visible') && to(a))
+      a.addEventListener('blur', off)
+    })
+    nav.addEventListener('pointerleave', off)
+  }
 
   /** The cloth lifts once the lotus is drawn and the main photo is in, or after 2.6s at most. */
   function opening() {
@@ -62,7 +94,13 @@
     // Only things still below the screen are held back, so nothing blinks on arrival.
     const below = (el) => el.getBoundingClientRect().top > innerHeight
     const rise = (els, trigger, vars = {}) => gsap.from(els, { y: 44, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, scrollTrigger: { trigger, start: 'top 86%' }, ...vars })
-    all('.plain h2, .about > *, .cloth > :not(.bundles), .enquire .intro > *').filter(below).forEach((el) => rise(el, el))
+    all('.plain > .title, .about > *, .cloth > :not(.bundles), .enquire .intro > *').filter(below).forEach((el) => rise(el, el))
+    all('.flourish').filter(below).forEach((el) => {
+      gsap.set(all('.ln', el), { strokeDasharray: 1, strokeDashoffset: 1 })
+      gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 86%' } })
+        .to(all('.ln', el), { strokeDashoffset: 0, duration: 1, stagger: 0.06, ease: 'power2.inOut' }, 0.3)
+        .from(all('.dt', el), { autoAlpha: 0, duration: 0.2, stagger: 0.05 }, 1)
+    })
     all('.bundles').filter(below).forEach((el) => rise(el.children, el))
     all('.enquire form').filter(below).forEach((el) => rise(all('label:not(.hp), .btn', el), el, { stagger: 0.05, y: 26 }))
     // Ceremony photos open like a curtain.

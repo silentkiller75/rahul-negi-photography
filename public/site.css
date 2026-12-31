@@ -39,7 +39,7 @@
 }
 
 * { box-sizing: border-box; min-width: 0 }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+html { scroll-behavior: smooth; scroll-padding-top: 112px; -webkit-text-size-adjust: 100% }
 body { margin: 0; background: var(--biswar); color: var(--ink); font: var(--s)/var(--s-line) Mukta, 'Noto Sans Devanagari', system-ui, sans-serif; overflow-x: clip }
 img, svg { display: block; max-width: 100% }
 h1, h2, h3, .big, .intro-cloth p { font: 400 var(--l)/var(--l-line) var(--display); margin: 0; text-wrap: balance }
@@ -117,18 +117,41 @@ section { padding: var(--band) var(--gutter); position: relative }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s }
 }
 
-/* Header */
-.top { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 8px 32px; padding: 24px var(--gutter); color: var(--biswar) }
-.brand { text-decoration: none; margin-right: auto; white-space: nowrap }
-.brand img { max-height: 64px; max-width: 224px; object-fit: contain }
-.home .brand:not(:has(img)) { visibility: hidden }
-.top nav { display: flex; gap: 32px }
-.top nav a, .lang { text-decoration: none; padding: 8px 0; box-shadow: inset 0 0 0 transparent }
-.top nav a:hover, .lang:hover, .top nav a[aria-current] { box-shadow: inset 0 -2px 0 var(--haldi) }
-.cloths .top { position: static; background: var(--geru) }
+/* Header: a card that floats over the page, slides away on the way down and returns on the way up */
+.top { position: fixed; z-index: 7; top: 16px; left: calc(var(--gutter) - 24px); right: calc(var(--gutter) - 24px); display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 8px 32px; min-height: 72px; padding: 8px 24px; background: #4a0f0cf2; color: var(--biswar); border-radius: var(--round); box-shadow: inset 0 0 0 1px #f7b21b73, 0 8px 24px #2b0d0959; transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .25s }
+.top:hover { box-shadow: inset 0 0 0 1px var(--haldi), 0 16px 40px #2b0d0980 }
+.top.away:not(:focus-within) { transform: translateY(calc(-100% - 40px)) }
+.brand { display: flex; align-items: center; gap: 16px; justify-self: start; text-decoration: none; white-space: nowrap }
+.brand img { max-height: 56px; max-width: 224px; object-fit: contain; border-radius: var(--soft) }
+.brand .lotus { width: 56px; color: var(--haldi); transition: transform .35s cubic-bezier(.2, .7, .2, 1); transform-origin: 50% 100% }
+.brand .ln { stroke-width: 6 } .brand .ln:nth-of-type(n + 8) { display: none } .brand .dt { r: 5px }
+.brand:hover .lotus { transform: scale(1.16) }
+.top nav { position: relative; display: flex; gap: 8px }
+.top nav a, .lang { position: relative; z-index: 1; padding: 8px 16px; text-decoration: none; border-radius: var(--soft); transition: color .2s, background .2s }
+.top nav a[aria-current] { color: var(--haldi) }
+.top nav a[aria-current]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; box-shadow: -8px 0 currentColor, 8px 0 currentColor }
+.top nav a:is(:hover, :focus-visible) { color: var(--ink); background: var(--haldi) }
+.top nav:has(.glow) a:is(:hover, :focus-visible) { background: none }
+.glow { position: absolute; left: 0; top: 0; height: 100%; background: var(--haldi); border-radius: var(--soft); opacity: 0; transition: transform .3s cubic-bezier(.2, .7, .2, 1), width .3s cubic-bezier(.2, .7, .2, 1), opacity .2s }
+.lang { justify-self: end; box-shadow: inset 0 0 0 1px #fffdf980 }
+.lang:hover { background: var(--biswar); color: var(--ink) }
+
+/* Headings: a coloured word, and an Aipan line with a lotus below */
+.title { display: grid; gap: 16px; justify-items: start }
+.title em { font-style: normal; color: var(--geru) }
+.flourish { width: 256px; height: 32px; color: var(--geru) }
+.geru :is(.title em, .flourish), .dark .flourish { color: var(--haldi) }
+.head, .head > .title, .plain > .title, .cloth > :is(.title, .lead) { text-align: center; justify-items: center }
+.cloth > .lead { margin-inline: auto }
+.cloth .title { color: #8f120e } .cloth .flourish { color: #8f120e }
+.cloth > .btn { display: flex; width: fit-content; margin-inline: auto }
+@media (prefers-reduced-motion: no-preference) {
+  .geru:is(.head, .hero) .flourish .ln { stroke-dasharray: 1; animation: draw 1.2s .3s ease-out both }
+  .geru:is(.head, .hero) .flourish .dt { animation: dab .3s 1.2s ease-out both }
+}
 
 /* Home hero */
-.hero { min-height: min(100svh, 960px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 64px; align-items: center; padding-block: 96px 48px }
+.hero { min-height: min(100svh, 960px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 64px; align-items: center; padding-block: 128px 48px }
 .hero h1 { font-size: var(--xl); line-height: var(--xl-line) }
 .hero h1 span { display: block; font-size: var(--l); line-height: var(--l-line); color: var(--haldi) }
 .say { display: grid; gap: 32px }
@@ -148,7 +171,7 @@ section { padding: var(--band) var(--gutter); position: relative }
 
 /* Ceremonies and portfolio: every photo the same shape, in equal columns */
 .plain { padding-top: 176px }
-.plain h2 { margin-bottom: 48px }
+.plain > .title { margin-bottom: 48px }
 .wall, .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--gap) }
 .shots { gap: var(--gap) }
 .tile, .shots a { position: relative; text-decoration: none }
@@ -167,10 +190,9 @@ dt { font-weight: 600; color: var(--geru) } dd { margin: 0 }
 
 /* Bundles, on the yellow wedding cloth with its vermilion dots */
 .pichhaura { background-color: var(--haldi); background-image: radial-gradient(circle, var(--kumkum) 0 7px, transparent 7.6px), radial-gradient(circle, var(--kumkum) 0 7px, transparent 7.6px); background-size: 48px 48px; background-position: 50% 0, calc(50% + 24px) 24px }
-.cloths .pichhaura { min-height: 80svh }
+.cloths .pichhaura { min-height: 80svh; padding-top: 160px }
 .cloth { background: var(--haldi); border: 8px solid var(--kumkum); border-radius: var(--round); outline: 3px dotted var(--kumkum); outline-offset: 8px; box-shadow: 0 0 0 24px var(--haldi); padding: 64px }
-.cloth > :is(h1, h2) { color: #8f120e }
-.cloth > .lead { margin: 16px 0 32px }
+.cloth > .lead { margin-block: 16px 32px }
 .cloth .btn { background: #8f120e; color: var(--biswar) }
 .cloth .btn:hover { background: var(--ink) }
 .bundles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 256px), 1fr)); gap: 48px 64px; margin-top: 48px }
@@ -182,7 +204,7 @@ dt { font-weight: 600; color: var(--geru) } dd { margin: 0 }
 
 /* Enquiry */
 .enquire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px }
-.inner .enquire { padding-top: 144px }
+.inner .enquire { padding-top: 160px }
 .enquire .intro { display: grid; gap: 16px; align-content: start }
 .enquire h3 { margin-top: 32px }
 form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-content: start }
@@ -201,10 +223,10 @@ form .btn { justify-self: start }
 .reach a { display: inline-block; padding: 8px 0; overflow-wrap: anywhere }
 
 /* Inner pages */
-.head { padding: 128px var(--gutter) 48px }
+.head { padding: 144px var(--gutter) 48px }
 .head h1 { font-size: var(--xl); line-height: var(--xl-line) }
 .head p { margin-top: 16px }
-.pills { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-bottom: 32px }
+.pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 32px; margin-bottom: 32px }
 .pills a { text-decoration: none; padding: 8px 0 }
 .pills a:hover, .pills a[aria-current] { box-shadow: inset 0 -3px 0 var(--geru); color: var(--geru) }
 .credits { margin-top: 32px }
@@ -235,19 +257,25 @@ footer { background: var(--geru-deep); color: var(--biswar); padding-top: 64px; 
 .view button { position: absolute; width: 56px; height: 56px; padding: 0; background: #1d0504cc; color: #fff; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center }
 .view .x { right: 8px; top: 8px } .view .p { left: 8px; bottom: 8px } .view .n { right: 8px; bottom: 8px }
 
+@media (max-width: 1160px) {
+  .top { grid-template-columns: 1fr auto; padding: 8px }
+  .brand { gap: 8px } .brand img { max-height: 40px } .brand .lotus { width: 40px }
+  .top nav { order: 3; grid-column: 1 / -1; justify-self: center }
+  .top nav a[aria-current]::after { bottom: 4px }
+  .inner .enquire, .head, .hero { padding-top: 160px }
+}
 @media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; gap: 32px; padding-block: 128px 48px }
+  .hero { grid-template-columns: 1fr; gap: 32px }
   .frame { justify-self: center; width: min(100%, 520px) } .chowki { height: auto; width: 100% }
   .about, .enquire { grid-template-columns: 1fr } .about dl { grid-column: 1 }
   .wall, .shots { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 700px) {
-  .top { flex-wrap: wrap; padding-top: 16px }
-  .top nav { order: 3; width: 100%; gap: 24px; justify-content: space-between }
-  .home .brand:not(:has(img)) { visibility: visible }
-  .inner .enquire, .head { padding-top: 160px }
+  .top { top: 8px; left: 8px; right: 8px }
+  .brand { font-size: var(--s); line-height: var(--s-line) }
+  .top nav { justify-self: stretch; gap: 0; justify-content: space-between }
+  .top nav a, .lang { padding-inline: 8px }
   .head h1 { font-size: var(--l); line-height: var(--l-line) } /* long Hindi names must fit */
-  .cloths .top { padding-bottom: 8px }
   .wall { grid-template-columns: 1fr; gap: 32px }
   .cloth { padding: 32px 24px }
   .pichhaura { padding-inline: 40px }

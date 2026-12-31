@@ -169,3 +169,17 @@ export function ridge(names: string[]): string {
 export function lotusMark(): string {
   return `<svg class="aipan lotus" viewBox="0 0 240 130" aria-hidden="true"><g fill="none">${lotus(120, 118, 100, rng(8))}</g></svg>`
 }
+
+/** The line drawn under a heading: a small lotus with a tapering stroke on each side. */
+export function flourish(): string {
+  const r = rng(31)
+  let o = ''
+  for (const a of [-162, -126, -90, -54, -18]) o += path(petal(128, 26, (a * Math.PI) / 180, a === -90 ? 24 : 21, 4.6, r), 1.8)
+  for (const s of [-1, 1]) {
+    const x = (n: number) => 128 + s * n
+    o += path(`M${x(32)} 24C${x(56)} 17 ${x(80)} 29 ${x(116)} 22`, 2) + path(`M${x(40)} 29C${x(58)} 24 ${x(72)} 32 ${x(88)} 29`, 1.4)
+    o += dot(x(124), 21, 2.4)
+    for (const [n, q] of [[52, 2], [62, 1.6], [71, 1.2]]) o += dot(x(n), 14, q)
+  }
+  return `<svg class="aipan flourish" viewBox="0 0 256 32" width="256" height="32" aria-hidden="true"><g fill="none">${o}</g></svg>`
+}

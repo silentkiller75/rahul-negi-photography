@@ -1,6 +1,6 @@
 import { raw } from 'hono/html'
 import type { Child } from 'hono/jsx'
-import { chowki, lotusMark, ridge, vasudhara } from './aipan.ts'
+import { chowki, flourish, lotusMark, ridge, vasudhara } from './aipan.ts'
 import type { Bundle, Category, Film, Photo, Settings } from './db.ts'
 import { type Lang, strings } from './strings.ts'
 import { instagramHandle, videoEmbed, waLink } from './util.ts'
@@ -61,7 +61,7 @@ function Layout(p: { ctx: Ctx; title?: string; desc?: string; image?: string; mi
           <div class="intro-cloth" aria-hidden="true">{raw(lotusMark())}<p>{t.site}</p>{raw(vasudhara('intro'))}</div>
           <header class="top">
             <a class="brand" href={url(lang, '/')}>
-              {settings.logo ? <img src={settings.logo} alt={t.site} /> : <>{t.name} <span>{t.craft}</span></>}
+              {settings.logo ? <img src={settings.logo} alt={t.site} /> : <>{raw(lotusMark())}<span>{t.site}</span></>}
             </a>
             <nav aria-label={t.menu}>
               {nav.map(([to, label]) => <a href={url(lang, to)} aria-current={path === to || path.startsWith(to + '/') ? 'page' : undefined}>{label}</a>)}
@@ -127,6 +127,14 @@ function Wall({ ctx, cats }: { ctx: Ctx; cats: WithPhotos[] }) {
   )
 }
 
+/** Every heading on the public site: one word picked out in colour, with an Aipan line below. */
+function Title({ ctx, text, h1 }: { ctx: Ctx; text: string; h1?: boolean }) {
+  const H = h1 ? 'h1' : 'h2'
+  const hit = strings[ctx.lang].accents.find((a) => text.includes(a))
+  const [before, after] = hit ? text.split(hit) : [text, '']
+  return <div class="title"><H>{before}{hit && <em>{hit}</em>}{after}</H>{raw(flourish())}</div>
+}
+
 export function Home({ ctx, cats, bundles, hero }: { ctx: Ctx; cats: WithPhotos[]; bundles: Bundle[]; hero: { photo: Photo; cat: Category } | null }) {
   const t = strings[ctx.lang]
   return (
@@ -134,6 +142,7 @@ export function Home({ ctx, cats, bundles, hero }: { ctx: Ctx; cats: WithPhotos[
       <section class="hero geru">
         <div class="say">
           <h1>{t.name} <span>{t.craft}</span></h1>
+          {raw(flourish())}
           <p class="lead">{t.intro}</p>
           <p class="acts"><a class="btn" href={url(ctx.lang, '/portfolio')}>{t.see}</a><a class="txt" href={url(ctx.lang, '/contact')}>{t.ask}</a></p>
           <p class="note">{t.frameNote}</p>
@@ -145,11 +154,11 @@ export function Home({ ctx, cats, bundles, hero }: { ctx: Ctx; cats: WithPhotos[
       </section>
       <section class="plain">
         <div class="drip">{raw(vasudhara('v1'))}</div>
-        <h2>{t.ceremonies}</h2>
+        <Title ctx={ctx} text={t.ceremonies} />
         <Wall ctx={ctx} cats={cats} />
       </section>
       <section class="about">
-        <h2>{t.aboutH}</h2>
+        <Title ctx={ctx} text={t.aboutH} />
         <p class="lead">{pick(ctx.settings, 'about', ctx.lang) || t.about}</p>
         <dl>
           <div><dt>{t.based}</dt><dd>{t.basedV}</dd></div>
@@ -169,7 +178,7 @@ export function Portfolio({ ctx, cats, current }: { ctx: Ctx; cats: WithPhotos[]
   const title = current ? pick(current, 'name', ctx.lang) : t.portfolio
   return (
     <Layout ctx={ctx} page="inner" title={title} desc={current && pick(current, 'note', ctx.lang)} image={shown[0]?.photo.src}>
-      <section class="head geru"><h1>{title}</h1>{current && <p>{pick(current, 'note', ctx.lang)}</p>}</section>
+      <section class="head geru"><Title ctx={ctx} text={title} h1 />{current && <p>{pick(current, 'note', ctx.lang)}</p>}</section>
       <section class="plain">
         <div class="drip">{raw(vasudhara('v1'))}</div>
         <nav class="pills" aria-label={t.ceremonies}>
@@ -193,7 +202,7 @@ export function Films({ ctx, films }: { ctx: Ctx; films: Film[] }) {
   const t = strings[ctx.lang]
   return (
     <Layout ctx={ctx} page="inner" title={t.films}>
-      <section class="head geru"><h1>{t.films}</h1></section>
+      <section class="head geru"><Title ctx={ctx} text={t.films} h1 /></section>
       <section class="plain dark">
         <div class="drip">{raw(vasudhara('v1'))}</div>
         {films.length ? <div class="films">{films.map((x) => (
@@ -208,12 +217,12 @@ export function Films({ ctx, films }: { ctx: Ctx; films: Film[] }) {
 }
 
 function BundleBand({ ctx, bundles, h1 }: { ctx: Ctx; bundles: Bundle[]; h1?: boolean }) {
-  const { lang, settings } = ctx, t = strings[lang], H = h1 ? 'h1' : 'h2'
+  const { lang, settings } = ctx, t = strings[lang]
   const wa = waLink(settings.whatsapp ?? '', t.waHello)
   return (
     <section class="pichhaura">
       <div class="cloth">
-        <H>{t.bundles}</H>
+        <Title ctx={ctx} text={t.bundles} h1={h1} />
         <p class="lead">{bundles.length ? t.bundlesIntro : t.bundlesNone}</p>
         {bundles.length ? <div class="bundles">{bundles.map((b) => {
           const name = pick(b, 'name', lang), link = waLink(settings.whatsapp ?? '', t.waBundle(name))
@@ -239,7 +248,7 @@ export const Bundles = ({ ctx, bundles }: { ctx: Ctx; bundles: Bundle[] }) => (
 export type FormState = { values?: Record<string, string>; error?: string; sent?: boolean }
 
 function Enquire({ ctx, bundles, h1, state = {} }: { ctx: Ctx; bundles: Bundle[]; h1?: boolean; state?: FormState }) {
-  const { lang, settings: s } = ctx, t = strings[lang], v = state.values ?? {}, H = h1 ? 'h1' : 'h2'
+  const { lang, settings: s } = ctx, t = strings[lang], v = state.values ?? {}
   const direct = s.whatsapp || s.phone || s.email || s.instagram
   if (state.sent) {
     const wa = waLink(s.whatsapp ?? '', t.waSent(v.name ?? '', v.date ?? '', v.venue ?? ''))
@@ -248,7 +257,7 @@ function Enquire({ ctx, bundles, h1, state = {} }: { ctx: Ctx; bundles: Bundle[]
   return (
     <section class="enquire geru">
       <div class="intro">
-        <H>{t.formH}</H>
+        <Title ctx={ctx} text={t.formH} h1={h1} />
         <p class="lead">{t.formP}</p>
         {direct && <><h3>{t.direct}</h3><Reach ctx={ctx} /></>}
       </div>
