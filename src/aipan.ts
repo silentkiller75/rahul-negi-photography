@@ -128,7 +128,7 @@ export function chowki(photo: { src: string; alt: string } | null, esc: (s: stri
     for (let i = 1; i < 3; i++) o += dot(x + s * 6, WIN.y - 2 + i * 17, 4 - i * 0.5)
   }
   const pic = photo
-    ? `<image href="${esc(photo.src)}" x="${WIN.x}" y="${WIN.y - 6}" width="${WIN.w}" height="${WIN.h + 6}" preserveAspectRatio="xMidYMid slice" clip-path="url(#win)"/>`
+    ? `<g class="pic"><rect class="sk" x="${WIN.x}" y="${WIN.y - 6}" width="${WIN.w}" height="${WIN.h + 6}" clip-path="url(#win)"/><image href="${esc(photo.src)}" x="${WIN.x}" y="${WIN.y - 6}" width="${WIN.w}" height="${WIN.h + 6}" preserveAspectRatio="xMidYMid slice" clip-path="url(#win)"/></g>`
     : `<g fill="none">${lotus(w / 2, WIN.y + 330, 120, rng(4))}</g>`
   return `<svg class="aipan chowki" viewBox="0 0 ${w} ${h}" ${photo ? `role="img" aria-label="${esc(photo.alt)}"` : 'aria-hidden="true"'}>` +
     `<defs><clipPath id="win"><path d="${arch()}"/></clipPath></defs>${pic}<g fill="none">${o}</g></svg>`

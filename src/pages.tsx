@@ -49,11 +49,16 @@ function Layout(p: { ctx: Ctx; title?: string; desc?: string; image?: string; mi
           <link rel="icon" href="/icon.svg" type="image/svg+xml" />
           <link rel="preload" href={`/fonts/yatra-one-${lang === 'hi' ? 'devanagari' : 'latin'}-400-normal.woff2`} as="font" type="font/woff2" crossorigin="" />
           <link rel="stylesheet" href="/site.css" />
+          <script src="/boot.js" />
+          <script src="/vendor/gsap.min.js" defer />
+          <script src="/vendor/ScrollTrigger.min.js" defer />
+          <script src="/motion.js" defer />
           <script src="/site.js" defer />
           <script type="application/ld+json">{raw(JSON.stringify(ld).replace(/</g, '\\u003c'))}</script>
         </head>
         <body class={p.page}>
           <a class="skip" href="#main">{t.skip}</a>
+          <div class="intro-cloth" aria-hidden="true">{raw(lotusMark())}<p>{t.site}</p>{raw(vasudhara('intro'))}</div>
           <header class="top">
             <a class="brand" href={url(lang, '/')}>
               {settings.logo ? <img src={settings.logo} alt={t.site} /> : <>{t.name} <span>{t.craft}</span></>}
@@ -101,10 +106,10 @@ function Shot(p: { photo: Photo; cat: Category; ctx: Ctx; sizes: string; eager?:
   // Thumbnails are 800px on their longer side.
   const small = Math.round(x.w * Math.min(1, 800 / Math.max(x.w, x.h)))
   return (
-    <>
+    <span class="pic">
       <img src={x.thumb} srcset={`${x.thumb} ${small}w, ${x.src} ${x.w}w`} sizes={p.sizes} width={x.w} height={x.h} alt={alt(x, p.cat, ctx.lang)} loading={p.eager ? 'eager' : 'lazy'} decoding="async" />
       {x.sample ? <span class="sample">{strings[ctx.lang].sample}</span> : null}
-    </>
+    </span>
   )
 }
 
@@ -113,7 +118,7 @@ function Wall({ ctx, cats }: { ctx: Ctx; cats: WithPhotos[] }) {
   return (
     <div class="wall">
       {cats.map((c) => (
-        <a class="tile" href={url(ctx.lang, '/portfolio/' + c.slug)}>
+        <a class="tile" href={url(ctx.lang, '/portfolio/' + c.slug)} data-more={c.photos.length > 1 ? JSON.stringify(c.photos.slice(1, 4).map((p) => p.thumb)) : undefined}>
           {c.photos[0] ? <Shot photo={c.photos[0]} cat={c} ctx={ctx} sizes="(max-width:700px) 92vw, 45vw" /> : <span class="blank">{raw(lotusMark())}</span>}
           <span class="cap"><b>{pick(c, 'name', ctx.lang)}</b><span>{pick(c, 'note', ctx.lang)}</span></span>
         </a>
@@ -193,7 +198,7 @@ export function Films({ ctx, films }: { ctx: Ctx; films: Film[] }) {
         <div class="drip">{raw(vasudhara('v1'))}</div>
         {films.length ? <div class="films">{films.map((x) => (
           <figure>
-            <iframe src={videoEmbed(x.url) ?? 'about:blank'} title={pick(x, 'title', ctx.lang)} loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" />
+            <span class="pic"><iframe src={videoEmbed(x.url) ?? 'about:blank'} title={pick(x, 'title', ctx.lang)} loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" /></span>
             <figcaption>{pick(x, 'title', ctx.lang)}</figcaption>
           </figure>))}</div>
           : <div class="none">{raw(lotusMark())}<p>{t.filmsNone}</p></div>}

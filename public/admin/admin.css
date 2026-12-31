@@ -41,3 +41,9 @@ input, textarea, select { width: 100%; font: 400 16px/1.4 Mukta, sans-serif; pad
 .bad { color: #a30f0a; font-weight: 600; margin: 0 }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 4px; max-width: 90vw; z-index: 9 } #toast:empty { display: none } #toast.bad { background: #a30f0a }
 dialog { border: 0; border-radius: 6px; padding: 26px; max-width: 420px; color: var(--ink) } dialog::backdrop { background: #2b0d0999 }
+
+.sk-bar { height: 112px }
+.sk { padding: 40px max(4vw, 16px); max-width: 1240px }
+.sk i { height: 200px; border-radius: 4px }
+.sk i, .ph > img { background: linear-gradient(100deg, #ead2c8 30%, #fbf1ec 50%, #ead2c8 70%) 0 0 / 250% 100% }
+@media (prefers-reduced-motion: no-preference) { .sk i { animation: sweep 1.4s linear infinite } @keyframes sweep { from { background-position: 125% 0 } to { background-position: -25% 0 } } }
