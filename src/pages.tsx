@@ -119,7 +119,7 @@ function Wall({ ctx, cats }: { ctx: Ctx; cats: WithPhotos[] }) {
     <div class="wall">
       {cats.map((c) => (
         <a class="tile" href={url(ctx.lang, '/portfolio/' + c.slug)} data-more={c.photos.length > 1 ? JSON.stringify(c.photos.slice(1, 4).map((p) => p.thumb)) : undefined}>
-          {c.photos[0] ? <Shot photo={c.photos[0]} cat={c} ctx={ctx} sizes="(max-width:700px) 92vw, 45vw" /> : <span class="blank">{raw(lotusMark())}</span>}
+          {c.photos[0] ? <Shot photo={c.photos[0]} cat={c} ctx={ctx} sizes="(max-width:700px) 92vw, (max-width:860px) 46vw, 32vw" /> : <span class="blank">{raw(lotusMark())}</span>}
           <span class="cap"><b>{pick(c, 'name', ctx.lang)}</b><span>{pick(c, 'note', ctx.lang)}</span></span>
         </a>
       ))}
@@ -134,7 +134,7 @@ export function Home({ ctx, cats, bundles, hero }: { ctx: Ctx; cats: WithPhotos[
       <section class="hero geru">
         <div class="say">
           <h1>{t.name} <span>{t.craft}</span></h1>
-          <p>{t.intro}</p>
+          <p class="lead">{t.intro}</p>
           <p class="acts"><a class="btn" href={url(ctx.lang, '/portfolio')}>{t.see}</a><a class="txt" href={url(ctx.lang, '/contact')}>{t.ask}</a></p>
           <p class="note">{t.frameNote}</p>
         </div>
@@ -179,7 +179,7 @@ export function Portfolio({ ctx, cats, current }: { ctx: Ctx; cats: WithPhotos[]
         {shown.length ? (
           <div class="shots" data-close={t.close} data-prev={t.prev} data-next={t.next}>
             {shown.map(({ photo, cat }, i) => (
-              <a href={photo.src} style={`--r:${(photo.w / photo.h).toFixed(3)}`}><Shot photo={photo} cat={cat} ctx={ctx} eager={i < 3} sizes={`(max-width:700px) 92vw, ${Math.round(24 * (photo.w / photo.h) + 6)}vw`} /></a>
+              <a href={photo.src}><Shot photo={photo} cat={cat} ctx={ctx} eager={i < 3} sizes="(max-width:860px) 48vw, 32vw" /></a>
             ))}
           </div>
         ) : <div class="none">{raw(lotusMark())}<p>{t.empty}</p></div>}

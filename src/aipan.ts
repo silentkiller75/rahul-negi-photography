@@ -106,9 +106,10 @@ function arch(grow = 0): string {
   const x = WIN.x - grow, y = WIN.y - grow, w = WIN.w + grow * 2, b = WIN.y + WIN.h + grow
   const s = y + 112
   const at = (px: number, py: number) => `${f(x + w * px)} ${f(y + (s - y) * py)}`
-  return `M${f(x)} ${f(b)}V${f(s)}C${at(0, 0.62)} ${at(0.06, 0.5)} ${at(0.15, 0.5)}C${at(0.15, 0.27)} ${at(0.24, 0.19)} ${at(0.35, 0.21)}` +
+  const c = 16 // rounded foot, to match the photos
+  return `M${f(x + c)} ${f(b)}Q${f(x)} ${f(b)} ${f(x)} ${f(b - c)}V${f(s)}C${at(0, 0.62)} ${at(0.06, 0.5)} ${at(0.15, 0.5)}C${at(0.15, 0.27)} ${at(0.24, 0.19)} ${at(0.35, 0.21)}` +
     `C${at(0.4, 0.1)} ${at(0.46, 0.06)} ${at(0.5, -0.04)}C${at(0.54, 0.06)} ${at(0.6, 0.1)} ${at(0.65, 0.21)}` +
-    `C${at(0.76, 0.19)} ${at(0.85, 0.27)} ${at(0.85, 0.5)}C${at(0.94, 0.5)} ${at(1, 0.62)} ${at(1, 1)}V${f(b)}Z`
+    `C${at(0.76, 0.19)} ${at(0.85, 0.27)} ${at(0.85, 0.5)}C${at(0.94, 0.5)} ${at(1, 0.62)} ${at(1, 1)}V${f(b - c)}Q${f(x + w)} ${f(b)} ${f(x + w - c)} ${f(b)}Z`
 }
 
 /** Photo frame modelled on the Dhuliarghya chowki, the seat drawn to welcome the groom. */

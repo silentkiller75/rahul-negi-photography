@@ -66,7 +66,7 @@
     all('.bundles').filter(below).forEach((el) => rise(el.children, el))
     all('.enquire form').filter(below).forEach((el) => rise(all('label:not(.hp), .btn', el), el, { stagger: 0.05, y: 26 }))
     // Ceremony photos open like a curtain.
-    all('.tile .pic, .shots .pic').filter(below).forEach((el) => gsap.from(el, { clipPath: 'inset(100% 0 0 0)', duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el.parentElement, start: 'top 90%' } }))
+    all('.tile .pic, .shots .pic').filter(below).forEach((el) => gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', clearProps: 'clipPath', duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el.parentElement, start: 'top 90%' } }))
     // The snow line is drawn at the end of the page.
     const ridge = document.querySelector('.ridge')
     if (ridge && below(ridge)) {
@@ -154,7 +154,7 @@
 
   /** A fingertip line drawn just inside the photo, with a dot at each corner. */
   function drawRim(pic) {
-    const w = pic.clientWidth, h = pic.clientHeight, m = 14, ns = 'http://www.w3.org/2000/svg'
+    const w = pic.clientWidth, h = pic.clientHeight, m = 16, k = 12, ns = 'http://www.w3.org/2000/svg'
     const j = () => (Math.random() - 0.5) * 4
     const side = (x1, y1, x2, y2) => `Q${(x1 + x2) / 2 + j()} ${(y1 + y2) / 2 + j()} ${x2} ${y2}`
     const svg = document.createElementNS(ns, 'svg')
@@ -163,10 +163,10 @@
     svg.setAttribute('preserveAspectRatio', 'none')
     const c = [[m, m], [w - m, m], [w - m, h - m], [m, h - m]]
     const line = document.createElementNS(ns, 'path')
-    for (const [k, v] of Object.entries({ pathLength: 1, fill: 'none', stroke: '#fffdf9', 'stroke-width': 3, 'stroke-linecap': 'round', d: `M${c[0]}` + c.map((p, i) => side(...p, ...c[(i + 1) % 4])).join('') })) line.setAttribute(k, v)
+    for (const [name, v] of Object.entries({ pathLength: 1, fill: 'none', stroke: '#fffdf9', 'stroke-width': 3, 'stroke-linecap': 'round', d: `M${m + k} ${m}${side(m + k, m, w - m - k, m)}Q${w - m} ${m} ${w - m} ${m + k}${side(w - m, m + k, w - m, h - m - k)}Q${w - m} ${h - m} ${w - m - k} ${h - m}${side(w - m - k, h - m, m + k, h - m)}Q${m} ${h - m} ${m} ${h - m - k}${side(m, h - m - k, m, m + k)}Q${m} ${m} ${m + k} ${m}` })) line.setAttribute(name, v)
     const dots = c.map(([x, y], i) => {
       const d = document.createElementNS(ns, 'circle')
-      d.setAttribute('cx', x + (i === 0 || i === 3 ? 13 : -13)); d.setAttribute('cy', y + (i < 2 ? 13 : -13)); d.setAttribute('r', 4); d.setAttribute('fill', '#fffdf9')
+      d.setAttribute('cx', x + (i === 0 || i === 3 ? 16 : -16)); d.setAttribute('cy', y + (i < 2 ? 16 : -16)); d.setAttribute('r', 4); d.setAttribute('fill', '#fffdf9')
       return d
     })
     svg.append(line, ...dots)

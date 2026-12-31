@@ -32,6 +32,7 @@ Add `?check` to the home page address to see why 3D is on or off on a device.
 | `src/aipan.ts` | The Aipan drawings: chowki frame, vasudhara lines, lotus, Himalayan ridge |
 | `src/pages.tsx`, `public/site.css` | Public pages and their look |
 | `public/motion.js`, `public/boot.js` | Animations and photo skeletons, using [GSAP](https://gsap.com) from `public/vendor` (`npm run vendor` refreshes it) |
+| Design rules | 8px spacing grid and four font sizes, set at the top of `public/site.css` |
 | `client/scene.js` | 3D marigolds and mountains, using [three.js](https://threejs.org). Run `npm run vendor` after changing it |
 | `src/strings.ts` | All fixed text, English and Hindi |
 | `src/admin-api.ts`, `public/admin/` | Admin page |
